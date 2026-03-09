@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BMI Pro | 專業健康管理</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=Noto+Sans+TC:wght@400;700&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', 'Noto Sans TC', sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+        }
+
+        .gradient-bg {
+            background: radial-gradient(circle at top right, #e0f2fe, transparent),
+                        radial-gradient(circle at bottom left, #f1f5f9, transparent);
+        }
+
+        .main-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.05);
+        }
+
+        .input-focus {
+            transition: all 0.3s ease;
+        }
+        .input-focus:focus {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.1);
+        }
+
+        .bmi-meter {
+            height: 12px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .bmi-indicator {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen flex flex-col items-center justify-start py-10 px-4">
+
+    <div class="w-full max-w-xl animate__animated animate__fadeIn">
+        <!-- Header -->
+        <header class="text-center mb-10">
+            <h1 class="text-4xl font-extrabold text-slate-900 tracking-tight mb-2">
+                BMI <span class="text-blue-600">Pro</span>
+            </h1>
+            <p class="text-slate-500 font-medium">科學化追蹤您的身體健康數據</p>
+        </header>
+
+        <div class="main-card rounded-3xl p-8 mb-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                <!-- Height Input -->
+                <div class="relative">
+                    <label class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 block ml-1">身高 (cm)</label>
+                    <input type="number" id="height" step="0.1" 
+                           class="input-focus w-full bg-white px-5 py-4 rounded-2xl border-none ring-1 ring-slate-200 focus:ring-2 focus:ring-blue-500 text-lg font-semibold outline-none" 
+                           placeholder="175">
+                </div>
+                <!-- Weight Input -->
+                <div class="relative">
+                    <label class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 block ml-1">體重 (kg)</label>
+                    <input type="number" id="weight" step="0.1"
+                           class="input-focus w-full bg-white px-5 py-4 rounded-2xl border-none ring-1 ring-slate-200 focus:ring-2 focus:ring-blue-500 text-lg font-semibold outline-none" 
+                           placeholder="70">
+                </div>
+            </div>
+
+            <button onclick="calculateBMIPro()" 
+                    class="w-full bg-slate-900 text-white py-4 rounded-2xl font-bold text-lg hover:bg-slate-800 transform active:scale-[0.98] transition-all shadow-xl shadow-slate-200">
+                計算結果
+            </button>
+
+            <!-- Result Section -->
+            <div id="resultArea" class="hidden mt-10 space-y-6 animate__animated animate__fadeInUp">
+                <div class="text-center">
+                    <div class="text-sm font-bold text-slate-400 mb-1">您的 BMI</div>
+                    <div id="bmiValue" class="text-6xl font-black text-slate-900 leading-none">22.5</div>
+                    <div id="bmiLabel" class="mt-3 inline-block px-4 py-1.5 rounded-full text-sm font-bold">正常範圍</div>
+                </div>
+
+                <!-- Visual Meter -->
+                <div class="space-y-2">
+                    <div class="bmi-meter">
+                        <div id="indicator" class="bmi-indicator bg-blue-500" style="width: 50%;"></div>
+                    </div>
+                    <div class="flex justify-between text-[10px] font-bold text-slate-400 px-1">
+                        <span>18.5 偏輕</span>
+                        <span>24 正常</span>
+                        <span>27 過重</span>
+                        <span>35 肥胖</span>
+                    </div>
+                </div>
+
+                <!-- Health Tips -->
+                <div class="bg-blue-50/50 rounded-2xl p-5 border border-blue-100/50">
+                    <div class="flex items-start gap-3">
+                        <div class="mt-1">
+                            <svg class="w-5 h-5 text-blue-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path></svg>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-blue-900 text-sm">健康建議</h4>
+                            <p id="suggestionText" class="text-blue-800 text-sm opacity-80 mt-1 leading-relaxed"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-slate-50 p-4 rounded-2xl">
+                        <div class="text-[10px] font-bold text-slate-400 uppercase">理想體重</div>
+                        <div id="idealRange" class="text-sm font-bold text-slate-700 mt-1">-- kg</div>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-2xl">
+                        <div class="text-[10px] font-bold text-slate-400 uppercase">體重狀態</div>
+                        <div id="statusDetail" class="text-sm font-bold text-slate-700 mt-1">--</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- History Area -->
+        <div id="historyContainer" class="hidden w-full space-y-3">
+            <h3 class="text-sm font-bold text-slate-400 px-2 uppercase tracking-widest">最近紀錄</h3>
+            <div id="historyList" class="space-y-2">
+                <!-- 紀錄項目 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const historyData = [];
+
+        function calculateBMIPro() {
+            const h = parseFloat(document.getElementById('height').value);
+            const w = parseFloat(document.getElementById('weight').value);
+            
+            if (!h || !w || h <= 0 || w <= 0) {
+                alert("請輸入正確的身高與體重數據！");
+                return;
+            }
+
+            const bmi = (w / Math.pow(h / 100, 2)).toFixed(1);
+            const resultArea = document.getElementById('resultArea');
+            
+            resultArea.classList.remove('hidden');
+            document.getElementById('bmiValue').innerText = bmi;
+            
+            // 邏輯判定
+            let label = "", color = "", tip = "", percent = 0;
+            const idealLow = (18.5 * Math.pow(h / 100, 2)).toFixed(1);
+            const idealHigh = (24 * Math.pow(h / 100, 2)).toFixed(1);
+
+            if (bmi < 18.5) {
+                label = "體重過輕"; color = "#3b82f6"; percent = (bmi / 25) * 100;
+                tip = "您的體重低於標準，建議攝取足夠熱量並搭配肌力訓練提升基礎代謝。";
+            } else if (bmi < 24) {
+                label = "標準體重"; color = "#10b981"; percent = 50;
+                tip = "非常棒！您的 BMI 處於完美區間，請繼續保持均衡飲食與運動。";
+            } else if (bmi < 27) {
+                label = "異常過重"; color = "#f59e0b"; percent = 65;
+                tip = "體重稍有過重，建議增加有氧運動（如快走、游泳）並減少精緻糖攝取。";
+            } else {
+                label = "肥胖警告"; color = "#ef4444"; percent = 85;
+                tip = "目前數值已達肥胖範圍，建議諮詢專業醫療人員或營養師，規律安排運動計畫。";
+            }
+
+            // 更新 UI
+            const labelEl = document.getElementById('bmiLabel');
+            labelEl.innerText = label;
+            labelEl.style.backgroundColor = color + "20"; // 加上透明度
+            labelEl.style.color = color;
+            
+            const indicator = document.getElementById('indicator');
+            indicator.style.width = Math.min(percent, 100) + "%";
+            indicator.style.backgroundColor = color;
+
+            document.getElementById('suggestionText').innerText = tip;
+            document.getElementById('idealRange').innerText = `${idealLow} - ${idealHigh} kg`;
+            document.getElementById('statusDetail').innerText = label;
+
+            // 儲存紀錄
+            saveHistory(bmi, label);
+        }
+
+        function saveHistory(bmi, label) {
+            const historyContainer = document.getElementById('historyContainer');
+            const historyList = document.getElementById('historyList');
+            historyContainer.classList.remove('hidden');
+
+            const now = new Date();
+            const timeStr = `${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`;
+            
+            const item = document.createElement('div');
+            item.className = "bg-white p-4 rounded-2xl flex justify-between items-center shadow-sm animate__animated animate__slideInDown";
+            item.innerHTML = `
+                <div class="flex items-center gap-3">
+                    <div class="w-2 h-8 rounded-full" style="background: ${document.getElementById('bmiLabel').style.color}"></div>
+                    <div>
+                        <div class="text-sm font-bold text-slate-700">BMI ${bmi}</div>
+                        <div class="text-[10px] text-slate-400 font-bold">${label}</div>
+                    </div>
+                </div>
+                <div class="text-[10px] font-bold text-slate-300 uppercase">${timeStr}</div>
+            `;
+            
+            if (historyList.children.length >= 3) {
+                historyList.removeChild(historyList.lastChild);
+            }
+            historyList.prepend(item);
+        }
+    </script>
+</body>
+</html>
